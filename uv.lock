@@ -234,21 +234,26 @@ name = "hyphascope"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "adafruit-blinka" },
-    { name = "adafruit-circuitpython-ads1x15" },
     { name = "fastapi" },
     { name = "python-dotenv" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
+[package.optional-dependencies]
+pi = [
+    { name = "adafruit-blinka" },
+    { name = "adafruit-circuitpython-ads1x15" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "adafruit-blinka", specifier = ">=9.1.0" },
-    { name = "adafruit-circuitpython-ads1x15", specifier = ">=3.0.4" },
+    { name = "adafruit-blinka", marker = "extra == 'pi'", specifier = ">=9.1.0" },
+    { name = "adafruit-circuitpython-ads1x15", marker = "extra == 'pi'", specifier = ">=3.0.4" },
     { name = "fastapi", specifier = ">=0.136.3" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.48.0" },
 ]
+provides-extras = ["pi"]
 
 [[package]]
 name = "idna"

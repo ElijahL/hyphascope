@@ -1,13 +1,18 @@
 [project]
 name = "hyphascope"
 version = "0.1.0"
-description = "Add your description here"
+description = "Raspberry Pi data capture for fungal electrophysiology: ADS1115 sampler, SQLite log and read-only REST API"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "adafruit-blinka>=9.1.0",
-    "adafruit-circuitpython-ads1x15>=3.0.4",
     "fastapi>=0.136.3",
     "python-dotenv>=1.2.2",
     "uvicorn[standard]>=0.48.0",
+]
+
+[project.optional-dependencies]
+# Hardware drivers, only needed on the Raspberry Pi: uv sync --extra pi
+pi = [
+    "adafruit-blinka>=9.1.0",
+    "adafruit-circuitpython-ads1x15>=3.0.4",
 ]

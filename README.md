@@ -15,7 +15,7 @@ The Pi does *no* analysis. Spike detection and everything clever happen on the m
 
 ```bash
 sudo raspi-config        # Interface Options -> I2C -> Enable, then reboot
-sudo apt install -y i2c-tools python3-pip
+sudo apt install -y i2c-tools
 i2cdetect -y 1           # you should see your ADC at 0x48
 ```
 
@@ -23,10 +23,14 @@ If `0x48` doesn't appear, recheck SDA/SCL/3.3V/GND wiring and that ADDR is tied 
 
 ## 2. Install
 
+The project is managed with [uv](https://docs.astral.sh/uv/). uv also installs
+the Python version pinned in `.python-version` (3.12), which matters on
+Raspberry Pi OS Bookworm, where the system Python is 3.11.
+
 ```bash
-cd fungal-rig
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+curl -LsSf https://astral.sh/uv/install.sh | sh   # installs uv to ~/.local/bin
+cd hyphascope
+uv sync --locked --extra pi                       # creates .venv, adds the Adafruit hardware drivers
 ```
 
 ## 3. Run
@@ -35,10 +39,10 @@ Two terminals (or use the systemd units below):
 
 ```bash
 # terminal 1 — start sampling
-python sampler.py
+uv run python sampler.py
 
 # terminal 2 — serve the API on the LAN
-uvicorn api:app --host 0.0.0.0 --port 8000
+uv run uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
 Check it:
@@ -55,24 +59,26 @@ You don't need the Pi or the Adafruit packages to build against this. With
 that looks roughly like real fungal data:
 
 ```bash
-pip install fastapi "uvicorn[standard]"   # adafruit packages NOT needed
-SIMULATE=1 python sampler.py              # synthetic data into fungal.db
-uvicorn api:app --port 8000               # same API, served locally
+uv sync                                   # no --extra pi: Adafruit packages NOT needed
+SIMULATE=1 uv run python sampler.py       # synthetic data into fungal.db
+uv run uvicorn api:app --port 8000        # same API, served locally
 ```
 
 ## Run as services (recommended for multi-day recordings)
 
-So sampling auto-starts on boot and restarts if it ever crashes. Create
-`/etc/systemd/system/fungal-sampler.service`:
+So sampling auto-starts on boot and restarts if it ever crashes. Run
+`uv sync --locked --extra pi` first (step 2): the units call the `.venv`
+binaries directly, so they don't depend on `uv` being on systemd's PATH.
+Create `/etc/systemd/system/hyphascope-sampler.service`:
 
 ```ini
 [Unit]
-Description=Fungal signal sampler
+Description=Hyphascope signal sampler
 After=multi-user.target
 
 [Service]
-WorkingDirectory=/home/pi/fungal-rig
-ExecStart=/home/pi/fungal-rig/.venv/bin/python sampler.py
+WorkingDirectory=/home/pi/hyphascope
+ExecStart=/home/pi/hyphascope/.venv/bin/python sampler.py
 Restart=always
 RestartSec=3
 User=pi
@@ -81,16 +87,16 @@ User=pi
 WantedBy=multi-user.target
 ```
 
-And `/etc/systemd/system/fungal-api.service`:
+And `/etc/systemd/system/hyphascope-api.service`:
 
 ```ini
 [Unit]
-Description=Fungal rig API
-After=fungal-sampler.service
+Description=Hyphascope API
+After=hyphascope-sampler.service
 
 [Service]
-WorkingDirectory=/home/pi/fungal-rig
-ExecStart=/home/pi/fungal-rig/.venv/bin/uvicorn api:app --host 0.0.0.0 --port 8000
+WorkingDirectory=/home/pi/hyphascope
+ExecStart=/home/pi/hyphascope/.venv/bin/uvicorn api:app --host 0.0.0.0 --port 8000
 Restart=always
 RestartSec=3
 User=pi
@@ -101,8 +107,8 @@ WantedBy=multi-user.target
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now fungal-sampler fungal-api
-journalctl -u fungal-sampler -f      # watch the sampler live
+sudo systemctl enable --now hyphascope-sampler hyphascope-api
+journalctl -u hyphascope-sampler -f      # watch the sampler live
 ```
 
 ## How the host backfills without losing data

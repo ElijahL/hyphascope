@@ -5,8 +5,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-# Install dependencies and create .venv
+# Install dependencies and create .venv (laptop / simulate mode)
 uv sync
+
+# On the Raspberry Pi: also install the Adafruit hardware drivers (optional "pi" extra)
+uv sync --extra pi
 
 # Run sampler (simulate mode — no hardware required)
 SIMULATE=1 uv run python sampler.py
@@ -48,5 +51,6 @@ Copy `.env.example` to `.env` and edit as needed. Shell exports override `.env` 
 ## Hardware notes
 
 - ADC is ADS1115, single-ended on channel A0 (AD8232 amplifier output)
-- `adafruit-blinka` and `adafruit-circuitpython-ads1x15` are only exercised on real Pi hardware; they import inside the hardware branch of `make_reader()`, so `SIMULATE=1` never imports them
+- Electronics design, module rationale and the hardware TODO list live in `electronics/README.md`
+- `adafruit-blinka` and `adafruit-circuitpython-ads1x15` are only exercised on real Pi hardware; they are an optional `pi` extra in `pyproject.toml` and import inside the hardware branch of `make_reader()`, so `SIMULATE=1` never needs them
 - For multi-day recordings, run both processes as systemd services (see README.md for unit files)
