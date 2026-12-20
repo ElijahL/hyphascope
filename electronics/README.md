@@ -11,7 +11,7 @@ flowchart TD
 
 ## Modules
 
-### Amplifier:
+### Amplifier
 
 We need an amplifier to minimise an error in readings.  
 
