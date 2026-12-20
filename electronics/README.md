@@ -30,6 +30,13 @@ Settings used by [`sampler.py`](../sampler.py):
 | Input | A0, single-ended | Reads the AD8232 output against ground |
 | Sample rate | 1 Hz (`SAMPLE_HZ`) | Fungal dynamics are slow; faster mostly means bigger files |
 
+Possible addresses:  
+| ADDR connected to | Address |
+|---|---|
+| GND | `0x48` | 
+| VDD | `0x49` | 
+| SDA | `0x4A` | 
+| SCL | `0x4B` | 
 
 ### Raspberry Pi
 
